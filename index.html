@@ -34,6 +34,15 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 .btn { display: inline-block; background: var(--hot); color: #fff; font-weight: 700; text-decoration: none; padding: .8rem 1.6rem; border-radius: 2rem; }
 .btn:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
 
+/* Holiday break banner (top of page) and the reminder above the order form */
+.holiday { background: var(--hot); color: #fff; text-align: center; padding: 1.4rem 1.5rem; font-weight: 700; font-size: clamp(1.2rem, 4.5vw, 1.6rem); line-height: 1.35; animation: holidayFlash 1.2s ease-in-out infinite; }
+.holiday strong { display: block; font-family: "Chewy", "Comic Sans MS", cursive, sans-serif; font-weight: 400; font-size: clamp(2rem, 8vw, 3rem); letter-spacing: .03em; text-transform: uppercase; }
+.holiday-note { background: #fff; color: var(--plum); border: 3px solid var(--plum); border-radius: 1rem; padding: 1rem 1.25rem; font-weight: 700; font-size: 1.2rem; text-align: center; margin: 1rem 0 1.5rem; animation: holidayNoteFlash 1.2s ease-in-out infinite; }
+@keyframes holidayFlash { 0%, 100% { background: var(--hot); } 50% { background: var(--plum); } }
+@keyframes holidayNoteFlash { 0%, 100% { background: #fff; } 50% { background: var(--blush); } }
+.holiday-over .holiday, .holiday-over .holiday-note { display: none; }
+@media (prefers-reduced-motion: reduce) { .holiday, .holiday-note { animation: none; } }
+
 /* Header */
 .hero { background: var(--blush); color: var(--plum); padding: 3rem 1.5rem 0; position: relative; }
 .hero .wrap { display: grid; gap: 2rem; align-items: center; grid-template-columns: 1fr 20rem; }
@@ -98,6 +107,18 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 </style>
 </head>
 <body>
+<!-- Holiday break banner and the note above the order form: both hide themselves automatically after HOLIDAY_END (New York time) -->
+<div class="holiday" id="holiday" role="status">
+  <strong>&#9888;&#65039; Closed for the holidays &#9888;&#65039;</strong>
+  No NYC orders from December 19 to January 11.<br>Please don't order for those dates. Happy holidays! &#127850;&#10084;&#65039;
+</div>
+<script>
+(function () {
+  var HOLIDAY_END = "2027-01-11"; // last day of the break
+  var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  if (today > HOLIDAY_END) document.documentElement.classList.add("holiday-over");
+})();
+</script>
 <header class="hero">
   <div class="wrap">
     <div>
@@ -136,6 +157,7 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 <section class="order" id="order">
   <div class="wrap">
     <h2>Want a batch?</h2>
+    <p class="holiday-note">&#9888;&#65039; No NYC orders from December 19 to January 11 (holiday break).</p>
     <p>Order a half dozen, or 1, 2, or 3 dozen. Pickup is free, or get delivery for a flat $10 fee. We text the pickup address after you order.</p>
     <p><strong>Delivery:</strong> Mondays and Fridays, 9:00 AM to 2:00 PM.<br><strong>Pickup:</strong> Mondays, Fridays, and Sundays.</p>
     <div id="opaid" class="oform opaid" hidden>
