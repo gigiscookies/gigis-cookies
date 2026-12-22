@@ -42,6 +42,8 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 @keyframes holidayNoteFlash { 0%, 100% { background: #fff; } 50% { background: var(--blush); } }
 .holiday-over .holiday, .holiday-over .holiday-note { display: none; }
 .holiday-nyc, .holiday-nyc-only .holiday-aspen, .holiday-over .holiday-aspen { display: none; }
+.holiday-usual { display: none; }
+.holiday-nyc-only .holiday-usual, .holiday-over .holiday-usual { display: inline; }
 .holiday-nyc-only .holiday-nyc { display: inline; }
 @media (prefers-reduced-motion: reduce) { .holiday, .holiday-note { animation: none; } }
 
@@ -167,7 +169,7 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
     <h2>Want a batch?</h2>
     <p class="holiday-note"><span class="holiday-aspen">&#10052;&#65039; Aspen orders only until January 1.</span><span class="holiday-nyc">&#9888;&#65039; No NYC orders until January 12.</span></p>
     <p>Order a half dozen, or 1, 2, or 3 dozen. Pickup is free, or get delivery for a flat $10 fee. We text the pickup address after you order.</p>
-    <p><span class="holiday-aspen"><strong>Until January 1:</strong> order for any day of the week!<br></span><strong>Delivery:</strong> Mondays and Fridays, 9:00 AM to 2:00 PM.<br><strong>Pickup:</strong> Mondays, Fridays, and Sundays.</p>
+    <p><span class="holiday-aspen"><strong>Until January 1:</strong> order for any day of the week!</span><span class="holiday-usual"><strong>Delivery:</strong> Mondays and Fridays, 9:00 AM to 2:00 PM.<br><strong>Pickup:</strong> Mondays, Fridays, and Sundays.</span></p>
     <div id="opaid" class="oform opaid" hidden>
       <strong id="opaidtitle">Thank you, you're paid! 🍪</strong>
       <span id="opaidtext">One last step: tap below to text Gigi your order so she knows when to have your cookies ready.</span>
