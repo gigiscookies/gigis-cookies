@@ -41,6 +41,8 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 @keyframes holidayFlash { 0%, 100% { background: var(--hot); } 50% { background: var(--plum); } }
 @keyframes holidayNoteFlash { 0%, 100% { background: #fff; } 50% { background: var(--blush); } }
 .holiday-over .holiday, .holiday-over .holiday-note { display: none; }
+.holiday-nyc, .holiday-nyc-only .holiday-aspen { display: none; }
+.holiday-nyc-only .holiday-nyc { display: inline; }
 @media (prefers-reduced-motion: reduce) { .holiday, .holiday-note { animation: none; } }
 
 /* Header */
@@ -107,16 +109,22 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 </style>
 </head>
 <body>
-<!-- Holiday break banner and the note above the order form: both hide themselves automatically after HOLIDAY_END (New York time) -->
+<!-- Holiday banner and the note above the order form (New York time):
+     until ASPEN_END they say "Aspen orders only"; then until HOLIDAY_END "No NYC orders"; after that both hide. -->
 <div class="holiday" id="holiday" role="status">
-  <strong>&#9888;&#65039; Closed for the holidays &#9888;&#65039;</strong>
-  No NYC orders from December 19 to January 11.<br>Please don't order for those dates. Happy holidays! &#127850;&#10084;&#65039;
+  <span class="holiday-aspen"><strong>&#10052;&#65039; Aspen orders only</strong>
+  Until January 1, we're only taking orders in Aspen.<br>Happy holidays! &#127850;&#10084;&#65039;</span>
+  <span class="holiday-nyc"><strong>&#9888;&#65039; No NYC orders</strong>
+  We're closed for NYC orders until January 12.<br>Happy holidays! &#127850;&#10084;&#65039;</span>
 </div>
 <script>
 (function () {
-  var HOLIDAY_END = "2027-01-11"; // last day of the break
+  var ASPEN_END = "2027-01-01";   // last day of "Aspen orders only"
+  var HOLIDAY_END = "2027-01-11"; // last day of "No NYC orders"
   var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
-  if (today > HOLIDAY_END) document.documentElement.classList.add("holiday-over");
+  var c = document.documentElement.classList;
+  if (today > HOLIDAY_END) c.add("holiday-over");
+  else if (today > ASPEN_END) c.add("holiday-nyc-only");
 })();
 </script>
 <header class="hero">
@@ -157,7 +165,7 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 <section class="order" id="order">
   <div class="wrap">
     <h2>Want a batch?</h2>
-    <p class="holiday-note">&#9888;&#65039; No NYC orders from December 19 to January 11 (holiday break).</p>
+    <p class="holiday-note"><span class="holiday-aspen">&#10052;&#65039; Aspen orders only until January 1.</span><span class="holiday-nyc">&#9888;&#65039; No NYC orders until January 12.</span></p>
     <p>Order a half dozen, or 1, 2, or 3 dozen. Pickup is free, or get delivery for a flat $10 fee. We text the pickup address after you order.</p>
     <p><strong>Delivery:</strong> Mondays and Fridays, 9:00 AM to 2:00 PM.<br><strong>Pickup:</strong> Mondays, Fridays, and Sundays.</p>
     <div id="opaid" class="oform opaid" hidden>
