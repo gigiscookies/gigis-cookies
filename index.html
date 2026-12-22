@@ -41,7 +41,7 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 @keyframes holidayFlash { 0%, 100% { background: var(--hot); } 50% { background: var(--plum); } }
 @keyframes holidayNoteFlash { 0%, 100% { background: #fff; } 50% { background: var(--blush); } }
 .holiday-over .holiday, .holiday-over .holiday-note { display: none; }
-.holiday-nyc, .holiday-nyc-only .holiday-aspen { display: none; }
+.holiday-nyc, .holiday-nyc-only .holiday-aspen, .holiday-over .holiday-aspen { display: none; }
 .holiday-nyc-only .holiday-nyc { display: inline; }
 @media (prefers-reduced-motion: reduce) { .holiday, .holiday-note { animation: none; } }
 
@@ -167,7 +167,7 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
     <h2>Want a batch?</h2>
     <p class="holiday-note"><span class="holiday-aspen">&#10052;&#65039; Aspen orders only until January 1.</span><span class="holiday-nyc">&#9888;&#65039; No NYC orders until January 12.</span></p>
     <p>Order a half dozen, or 1, 2, or 3 dozen. Pickup is free, or get delivery for a flat $10 fee. We text the pickup address after you order.</p>
-    <p><strong>Delivery:</strong> Mondays and Fridays, 9:00 AM to 2:00 PM.<br><strong>Pickup:</strong> Mondays, Fridays, and Sundays.</p>
+    <p><span class="holiday-aspen"><strong>Until January 1:</strong> order for any day of the week!<br></span><strong>Delivery:</strong> Mondays and Fridays, 9:00 AM to 2:00 PM.<br><strong>Pickup:</strong> Mondays, Fridays, and Sundays.</p>
     <div id="opaid" class="oform opaid" hidden>
       <strong id="opaidtitle">Thank you, you're paid! 🍪</strong>
       <span id="opaidtext">One last step: tap below to text Gigi your order so she knows when to have your cookies ready.</span>
@@ -263,6 +263,7 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
   var DELIVERY_FEE = 10;
   var PICKUP_DAYS = [0, 1, 5];        // Sunday, Monday, Friday
   var DELIVERY_DAYS = [1, 5];         // Monday, Friday
+  var ANY_DAY_UNTIL = "2027-01-01";   // holiday: one-time orders can be for any day up to and including this date
   var DELIVERY_OPENS = "09:00";
   var DELIVERY_CLOSES = "14:00";
   var DAYS_AHEAD = 56;                // how far ahead customers can order
@@ -296,6 +297,13 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
   function showError(text) { errEl.textContent = text; }
   function method() { return document.querySelector('input[name="ometh"]:checked').value; }
   function isDelivery() { return method() === "delivery"; }
+  function ymdOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function todayYmd() { return ymdOf(new Date()); }
+  // Usual days, or any day during the holiday period (one-time orders only; subscriptions keep the usual days).
+  function dayAllowed(d) {
+    if (!isRepeat() && ymdOf(d) <= ANY_DAY_UNTIL) return true;
+    return (isDelivery() ? DELIVERY_DAYS : PICKUP_DAYS).indexOf(d.getDay()) >= 0;
+  }
   // What the cookies cost: the price list, minus the subscriber discount when subscribing.
   function cookiePrice(qty) {
     return isRepeat() ? Math.round(PRICES[qty] * (1 - SUBSCRIPTION_DISCOUNT) * 100) / 100 : PRICES[qty];
@@ -407,6 +415,8 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
     if (offered.length && offered.indexOf(size) < 0) pickSize(offered[0]);
 
     var days = isDelivery() ? "Monday or Friday, 9 AM to 2 PM" : "Monday, Friday, or Sunday";
+    if (!repeat && todayYmd() <= ANY_DAY_UNTIL) days = isDelivery() ? "any day until January 1, 9 AM to 2 PM" : "any day until January 1";
+    fillDays();
     byId("odlab").textContent = (repeat ? "First " + what : what.charAt(0).toUpperCase() + what.slice(1)) + " day (" + days + ")";
     byId("ofreqnote").textContent = "Your cookies repeat " + repeatText() + ", on the same weekday and time as your first " + what +
       ". Your card is charged today and then " + repeatText() + ". To skip or pause, text Gigi. You can cancel anytime with the link at the bottom of this page.";
@@ -416,14 +426,13 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
 
   // List the upcoming pickup or delivery days, keeping the chosen day if it is still allowed.
   function fillDays() {
-    var allowed = isDelivery() ? DELIVERY_DAYS : PICKUP_DAYS;
     var chosen = dayEl.value;
     var html = '<option value="">Choose a day</option>';
     var d = new Date();
     d.setHours(0, 0, 0, 0);
     for (var i = 0; i < DAYS_AHEAD; i++) {
-      if (allowed.indexOf(d.getDay()) >= 0) {
-        var value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      if (dayAllowed(d)) {
+        var value = ymdOf(d);
         html += '<option value="' + value + '"' + (value === chosen ? " selected" : "") + ">" + longDate(d) + "</option>";
       }
       d.setDate(d.getDate() + 1);
@@ -449,13 +458,12 @@ footer { text-align: center; padding: 1.5rem; font-size: .95rem; }
   function chosenDateTime() {
     var ymd = dayEl.value.split("-"), hm = timeEl.value.split(":");
     var when = new Date(+ymd[0], +ymd[1] - 1, +ymd[2], +hm[0], +hm[1]);
-    var allowed = isDelivery() ? DELIVERY_DAYS : PICKUP_DAYS;
-    if (isNaN(when) || allowed.indexOf(when.getDay()) < 0) {
+    if (isNaN(when) || !dayAllowed(when)) {
       showError("Please pick a " + method() + " day from the list.");
       return null;
     }
     if (isDelivery() && (timeEl.value < DELIVERY_OPENS || timeEl.value > DELIVERY_CLOSES)) {
-      showError("Delivery is on Mondays and Fridays from 9:00 AM to 2:00 PM. Please pick a time in that window.");
+      showError("Delivery is from 9:00 AM to 2:00 PM. Please pick a time in that window.");
       return null;
     }
     if (when < new Date()) {
